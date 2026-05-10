@@ -1,0 +1,315 @@
+@import 'leaflet/dist/leaflet.css';
+@import 'leaflet.markercluster/dist/MarkerCluster.css';
+@import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    color: #1a2e2e;
+    background: #fffaf3;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+}
+
+/* Map container */
+.leaflet-container {
+  background: transparent !important;
+}
+#map {
+  height: 100%;
+  width: 100%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.4) 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 80%, rgba(155, 195, 215, 0.4) 0%, transparent 50%),
+    linear-gradient(180deg, #b8d4e3 0%, #a4c5d8 100%);
+}
+
+/* Region labels */
+.region-label {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: transparent;
+}
+.region-label span {
+  font-family: 'Fraunces', Georgia, serif;
+  letter-spacing: 0.18em;
+  text-shadow:
+    0 0 6px rgba(255, 250, 243, 0.9),
+    0 0 3px rgba(255, 250, 243, 1);
+  white-space: nowrap;
+}
+.region-label.rl-major span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1a2e2e;
+  opacity: 0.55;
+}
+.region-label.rl-minor span {
+  font-size: 9px;
+  font-weight: 600;
+  color: #5a6868;
+  opacity: 0.45;
+}
+.leaflet-zoom-anim .region-label {
+  display: none !important;
+}
+
+/* Pin marker */
+.pin-marker {
+  position: relative;
+  width: 32px;
+  height: 40px;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease-out,
+    filter 0.15s;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.32));
+}
+.pin-marker:hover {
+  transform: translateY(-3px) scale(1.12);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+  z-index: 1000 !important;
+}
+.pin-teardrop {
+  width: 32px;
+  height: 40px;
+  display: block;
+}
+.pin-teardrop path {
+  stroke: white;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.pin-emoji {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 32px;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.15));
+}
+.pin-must-do .pin-teardrop path {
+  fill: #e63946;
+}
+.pin-highly-rec .pin-teardrop path {
+  fill: #f77f00;
+}
+.pin-nice-to-have .pin-teardrop path {
+  fill: #2a9d8f;
+}
+.pin-food .pin-teardrop path {
+  fill: #c8954c;
+}
+.pin-fav-indicator {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  z-index: 2;
+}
+.pin-day-badge {
+  position: absolute;
+  bottom: 4px;
+  right: -4px;
+  background: #1a2e2e;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid white;
+  z-index: 2;
+}
+
+/* Tooltip on hover */
+.leaflet-tooltip.pin-tooltip {
+  background: #1a2e2e;
+  color: white;
+  border: 0;
+  box-shadow: 0 4px 12px rgba(26, 46, 46, 0.12);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.leaflet-tooltip.pin-tooltip::before {
+  display: none;
+}
+.tooltip-name {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.tooltip-meta {
+  font-size: 11px;
+  opacity: 0.8;
+}
+.tooltip-meta .star {
+  color: #f4a261;
+}
+
+/* Cluster styling */
+.marker-cluster {
+  background: rgba(26, 46, 46, 0.85) !important;
+  border: 2px solid white !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+.marker-cluster div {
+  background: #1a2e2e !important;
+  color: white !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-weight: 600 !important;
+  border-radius: 50%;
+  width: 32px !important;
+  height: 32px !important;
+  margin-left: 2px !important;
+  margin-top: 2px !important;
+}
+
+/* Sidebar / modal scrollbars */
+.scroll-themed::-webkit-scrollbar {
+  width: 6px;
+}
+.scroll-themed::-webkit-scrollbar-track {
+  background: #fffaf3;
+}
+.scroll-themed::-webkit-scrollbar-thumb {
+  background: rgba(26, 46, 46, 0.25);
+  border-radius: 3px;
+}
+
+.filter-bar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Legend pin (CSS mask) */
+.legend-pin {
+  width: 14px;
+  height: 17px;
+  flex-shrink: 0;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 40'><path d='M 16 40 C 5 27 0 21 0 13 A 16 16 0 1 1 32 13 C 32 21 27 27 16 40 Z'/></svg>")
+    no-repeat center / contain;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 40'><path d='M 16 40 C 5 27 0 21 0 13 A 16 16 0 1 1 32 13 C 32 21 27 27 16 40 Z'/></svg>")
+    no-repeat center / contain;
+}
+.legend-pin.priority-must-do {
+  background: #e63946;
+}
+.legend-pin.priority-highly-rec {
+  background: #f77f00;
+}
+.legend-pin.priority-nice-to-have {
+  background: #2a9d8f;
+}
+.legend-pin.priority-food {
+  background: #c8954c;
+}
+
+/* Sidebar slide animation */
+.sidebar-panel {
+  transition: right 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Notice toast */
+@keyframes noticeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.notice-show {
+  animation: noticeIn 0.25s ease-out;
+}
+
+/* Review snippet */
+.review-snippet::before {
+  content: '\201C';
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 28px;
+  line-height: 0;
+  vertical-align: -0.5em;
+  color: #f77f00;
+  margin-right: 2px;
+}
+
+/* Bullet list */
+.bullet-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.bullet-list li {
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 5px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #5a6868;
+}
+.bullet-list li:last-child {
+  margin-bottom: 0;
+}
+.bullet-list li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #5a6868;
+  opacity: 0.6;
+}
+
+/* Sidebar fadeIn */
+.sidebar-content-anim {
+  animation: sideFade 0.25s ease-out;
+}
+@keyframes sideFade {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
